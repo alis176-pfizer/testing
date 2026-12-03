@@ -1,0 +1,40 @@
+# Databricks notebook source
+# DBTITLE 1,Widget Configuration for script generator
+dbutils.widgets.text('migration_rfc_id','','migration_rfc_id')
+dbutils.widgets.text('env','','env')
+
+# COMMAND ----------
+
+# DBTITLE 1,Retrieve Migration RFC ID and Environment Variables
+migration_rfc_id = dbutils.widgets.get("migration_rfc_id")
+env = dbutils.widgets.get("env")
+print(f"Environment:{env}")
+print(f"Deployment ID:{migration_rfc_id}")
+
+# COMMAND ----------
+
+# DBTITLE 1,Validate Environment Against Allowed Values
+valid_envs = {"dev", "stg", "prod"}
+if env.lower() not in valid_envs:
+    raise ValueError(f"Invalid environment: {env}. Allowed values are: dev, stg, prod.")
+
+# COMMAND ----------
+
+# MAGIC %run ./utils/Load_Config
+
+# COMMAND ----------
+
+# MAGIC %run ./utils/script_generator
+
+# COMMAND ----------
+
+# DBTITLE 1,Load DB Config
+config_obj = LoadConfig(env, migration_rfc_id)
+df_input = config_obj.run_script_gen_config()
+display(df_input)
+
+# COMMAND ----------
+
+# DBTITLE 1,Code for script_generator
+obj = DatabricksMetadata(migration_rfc_id, env, df_input)
+obj.run()
