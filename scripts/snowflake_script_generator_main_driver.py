@@ -18,6 +18,10 @@ display(df.select("path", "modificationTime", "length"))
 # COMMAND ----------
 
 # DBTITLE 1,Validate Environment Against Allowed Values
+import os
+
+local_dir = f"file:{os.getcwd()}"
+dbutils.fs.ls(local_dir)
 valid_envs = {"dev", "stg", "prod"}
 if env.lower() not in valid_envs:
     raise ValueError(f"Invalid environment: {env}. Allowed values are: dev, stg, prod.")
