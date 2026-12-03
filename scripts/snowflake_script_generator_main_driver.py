@@ -10,6 +10,10 @@ migration_rfc_id = dbutils.widgets.get("migration_rfc_id")
 env = dbutils.widgets.get("env")
 print(f"Environment:{env}")
 print(f"Deployment ID:{migration_rfc_id}")
+# System-filled
+FILE_PATH = "/Volumes/gpdip_control_us_east_1_dev/automation_metadata/automation_volume/GPD Insights MDM_STTM_v11.0.xlsx"
+df = spark.read.format("binaryFile").load(FILE_PATH)
+display(df.select("path", "modificationTime", "length"))
 
 # COMMAND ----------
 
